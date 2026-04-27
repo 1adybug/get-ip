@@ -59,3 +59,28 @@ test("GET / mirrors the same IP response", async () => {
         data: "203.0.113.77",
     })
 })
+
+test("GET /ip includes cors headers", async () => {
+    const response = await app.request("http://localhost/ip", {
+        headers: {
+            Origin: "https://example.com",
+            "x-real-ip": "203.0.113.42",
+        },
+    })
+
+    assert.equal(response.headers.get("access-control-allow-origin"), "*")
+})
+
+test("OPTIONS /ip handles cors preflight", async () => {
+    const response = await app.request("http://localhost/ip", {
+        method: "OPTIONS",
+        headers: {
+            Origin: "https://example.com",
+            "Access-Control-Request-Method": "GET",
+        },
+    })
+
+    assert.equal(response.status, 204)
+    assert.equal(response.headers.get("access-control-allow-origin"), "*")
+    assert.match(response.headers.get("access-control-allow-methods") ?? "", /GET/)
+})

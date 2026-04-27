@@ -1,6 +1,7 @@
 import type { HttpBindings } from "@hono/node-server"
 import { getConnInfo } from "@hono/node-server/conninfo"
 import { type Context, Hono } from "hono"
+import { cors } from "hono/cors"
 
 export interface IpResponse {
     success: boolean
@@ -13,6 +14,14 @@ type AppEnv = {
 }
 
 const app = new Hono<AppEnv>()
+
+app.use(
+    "/*",
+    cors({
+        origin: "*",
+        allowMethods: ["GET", "OPTIONS"],
+    })
+)
 
 const IP_HEADER_CANDIDATES = ["cf-connecting-ip", "x-forwarded-for", "x-real-ip", "forwarded"] as const
 
