@@ -25,7 +25,7 @@ app.use(
 
 const IP_HEADER_CANDIDATES = ["cf-connecting-ip", "x-forwarded-for", "x-real-ip", "forwarded"] as const
 
-export const normalizeIp = (value: string): string | null => {
+export function normalizeIp(value: string): string | null {
     const trimmedValue = value.trim().replace(/^"|"$/g, "")
     const lowerCaseValue = trimmedValue.toLowerCase()
 
@@ -44,7 +44,7 @@ export const normalizeIp = (value: string): string | null => {
     return trimmedValue
 }
 
-export const extractIpFromForwardedHeader = (headerValue: string): string | null => {
+export function extractIpFromForwardedHeader(headerValue: string): string | null {
     const match = headerValue.match(/for=(?:"?\[?)([^;\],"]+)/i)
 
     if (!match?.[1]) return null
@@ -52,7 +52,7 @@ export const extractIpFromForwardedHeader = (headerValue: string): string | null
     return normalizeIp(match[1])
 }
 
-export const extractIpFromHeaders = (headers: Headers): string | null => {
+export function extractIpFromHeaders(headers: Headers): string | null {
     for (const headerName of IP_HEADER_CANDIDATES) {
         const headerValue = headers.get(headerName)
 
@@ -85,7 +85,7 @@ export const extractIpFromHeaders = (headers: Headers): string | null => {
     return null
 }
 
-export const resolveClientIp = (c: Context<AppEnv>): string | null => {
+export function resolveClientIp(c: Context<AppEnv>): string | null {
     const headerIp = extractIpFromHeaders(c.req.raw.headers)
 
     if (headerIp) return headerIp
@@ -97,7 +97,7 @@ export const resolveClientIp = (c: Context<AppEnv>): string | null => {
     }
 }
 
-const createIpResponse = (ipAddress: string | null): IpResponse => {
+function createIpResponse(ipAddress: string | null): IpResponse {
     if (!ipAddress) {
         return {
             success: false,
@@ -113,7 +113,7 @@ const createIpResponse = (ipAddress: string | null): IpResponse => {
     }
 }
 
-const handleGetIp = (c: Context<AppEnv>) => {
+function handleGetIp(c: Context<AppEnv>) {
     const response = createIpResponse(resolveClientIp(c))
     return c.json(response, 200)
 }
