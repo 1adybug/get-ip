@@ -1,0 +1,29 @@
+{
+    "name": "get-ip",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "tsx watch main.ts",
+        "build": "tsc -p tsconfig.json",
+        "build:docker": "docker build -t luzixu/get-ip . && docker push luzixu/get-ip",
+        "start": "node dist/main.js",
+        "test": "node --test --import tsx app.test.ts",
+        "lint": "eslint .",
+        "format": "prettier --write .",
+        "fg": "npm run format && git add . && git commit -m \"✨feature: format\""
+    },
+    "dependencies": {
+        "@hono/node-server": "^2.0.0",
+        "hono": "^4.12.15"
+    },
+    "devDependencies": {
+        "@1adybug/eslint": "^0.0.10",
+        "@1adybug/prettier": "^0.0.27",
+        "@types/node": "^24.10.0",
+        "eslint": "^9.39.4",
+        "prettier": "^3.8.3",
+        "tsx": "^4.21.0",
+        "typescript": "^5.9.3"
+    }
+}
